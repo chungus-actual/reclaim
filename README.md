@@ -208,6 +208,8 @@ single version is the exception: the *arr is left alone, since the movie still h
 
 | What else happens | |
 |---|---|
+| A whole show | Unmonitored season by season too, not just the series flag: Seerr/Overseerr treats any monitored season with no files as "processing", which blocks requesting the show again |
+| Seerr/Overseerr requests | Deleting a whole movie or show removes its open (pending or approved) requests there, so it can be requested again. The title's Seerr record stays. Shown next to the *arr result; a Seerr error never fails the delete |
 | Files Plex skipped | An ISO next to the MKV, subtitles: Plex leaves them behind. The detail drawer lists them, and Not in Plex can build a script for them |
 | A running downgrade | One for the same title (or season) is cancelled, so its import can't put a file back |
 | The disk walk | The deleted files are dropped from it, so they don't turn up as "not in Plex" |

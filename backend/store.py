@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS deletions (
   ok INTEGER NOT NULL,
   plex TEXT,
   arr TEXT,
-  meta TEXT                      -- json: files, viewers, plays, requested by, ids
+  meta TEXT,                     -- json: files, viewers, plays, requested by, ids
+  seerr TEXT                     -- open requests removed in Seerr (whole titles only)
 );
 CREATE TABLE IF NOT EXISTS downgrades (
   id INTEGER PRIMARY KEY,
@@ -69,6 +70,8 @@ def init():
         cols = {r[1] for r in c.execute("PRAGMA table_info(downgrades)")}
         if "old_path" not in cols:      # databases from before replacements
             c.execute("ALTER TABLE downgrades ADD COLUMN old_path TEXT")
+        if "seerr" not in {r[1] for r in c.execute("PRAGMA table_info(deletions)")}:   # databases from before Seerr clearing
+            c.execute("ALTER TABLE deletions ADD COLUMN seerr TEXT")
 
 
 def rows(sql, *args):
@@ -120,9 +123,9 @@ def keep_set(key, on):
 
 def log_deletion(d):
     with conn() as c:
-        c.execute("INSERT INTO deletions(at,kind,key,title_key,label,bytes,ok,plex,arr,meta) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        c.execute("INSERT INTO deletions(at,kind,key,title_key,label,bytes,ok,plex,arr,meta,seerr) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                   (time.time(), d["kind"], d["key"], d["title_key"], d["label"], int(d["bytes"]), 1 if d["ok"] else 0,
-                   d.get("plex"), d.get("arr"), json.dumps(d.get("meta") or {}, ensure_ascii=False)))
+                   d.get("plex"), d.get("arr"), json.dumps(d.get("meta") or {}, ensure_ascii=False), d.get("seerr")))
 
 
 def deletions(limit=500):

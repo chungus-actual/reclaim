@@ -11,6 +11,7 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - run: python tests/test_model.py
       - run: python tests/test_downgrade.py
+      - run: python tests/test_actions.py
       - run: python tests/test_settings.py
       - run: python tests/test_demo.py
       - run: python -c "import sys; sys.path.insert(0, 'backend'); import main"

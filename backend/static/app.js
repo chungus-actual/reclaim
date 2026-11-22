@@ -1369,7 +1369,7 @@ function watchJob() {
       j.phase ? h('div', { class: 'muted' }, j.phase) : null,
       h('div', { class: 'list' }, ...j.results.map(r => h('div', null,
         h('span', null, h('span', { class: r.ok ? 'res-ok' : 'res-bad' }, r.ok ? '✓ ' : '✗ '), r.label,
-          h('div', { class: 'muted' }, [r.plex, r.arr, r.error].filter(Boolean).join(' · '))),
+          h('div', { class: 'muted' }, [r.plex, r.arr, r.seerr, r.error].filter(Boolean).join(' · '))),
         h('span', { class: 'num' }, fmtB(r.bytes))))),
       j.error ? h('div', { class: 'callout' }, j.error) : null,
       !j.running ? h('div', { class: 'modal-actions' }, h('button', { class: 'btn primary', onclick: () => { modal.hidden = true; } }, 'Close')) : null);
@@ -1890,7 +1890,7 @@ async function renderLog() {
         h('td', { class: 'n' }, fmtB(r.bytes)),
         h('td', null, (r.meta.viewers || []).map(v => `${v.name} (${v.plays})`).join(', ') || 'no one'),
         h('td', null, (r.meta.requested || []).map(v => v.name).join(', ')),
-        h('td', null, h('span', { class: r.ok ? 'res-ok' : 'res-bad' }, r.ok ? '✓ ' : '✗ '), [r.plex, r.arr].filter(Boolean).join(' · ')))))
+        h('td', null, h('span', { class: r.ok ? 'res-ok' : 'res-bad' }, r.ok ? '✓ ' : '✗ '), [r.plex, r.arr, r.seerr].filter(Boolean).join(' · ')))))
       : h('div', { class: 'empty' }, 'Nothing deleted through reclaim yet.')));
 }
 

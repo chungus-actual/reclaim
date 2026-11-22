@@ -545,7 +545,8 @@ async def _delete_job(items, unmon):
                         if it["kind"] != "season" or j["season"] == it.get("season_index"):
                             await _dg_cancel(j, "title deleted")
                 store.log_deletion({**it, "ok": res["ok"], "plex": res.get("plex") or res.get("error"),
-                                    "arr": res.get("arr"), "meta": {**meta, "files": meta["files"][:400]}})
+                                    "arr": res.get("arr"), "seerr": res.get("seerr"),
+                                    "meta": {**meta, "files": meta["files"][:400]}})
                 if res["ok"]:
                     store.shortlist_remove([it["id"]])
                     job["freed"] += it["bytes"]

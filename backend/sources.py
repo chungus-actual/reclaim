@@ -239,6 +239,32 @@ class Sources:
             if skip >= page["pageInfo"]["results"]:
                 return out
 
+    async def seerr_open_requests(self):
+        """Every open (pending or approved) non-4K request, or None without Seerr configured."""
+        if not (C.SEERR_URL and C.SEERR_API_KEY):
+            return None
+        out, skip = [], 0
+        while True:
+            r = await self.http.get(C.SEERR_URL + "/api/v1/request",
+                                    params={"take": 100, "skip": skip, "filter": "all", "sort": "added"},
+                                    headers=self._ov(), timeout=30)
+            r.raise_for_status()
+            page = r.json()
+            for q in page["results"]:
+                if q.get("is4k") or q.get("status") not in (1, 2):   # 1 pending, 2 approved
+                    continue
+                m, by = q.get("media") or {}, q.get("requestedBy") or {}
+                out.append({"id": q["id"], "type": q.get("type"), "status": q["status"],
+                            "by": by.get("displayName") or by.get("plexUsername"),
+                            "tmdb": m.get("tmdbId"), "tvdb": m.get("tvdbId")})
+            skip += 100
+            if skip >= page["pageInfo"]["results"]:
+                return out
+
+    async def seerr_delete_request(self, rid):
+        r = await self.http.delete(f"{C.SEERR_URL}/api/v1/request/{rid}", headers=self._ov(), timeout=30)
+        r.raise_for_status()
+
     async def arr_instances(self):
         """Radarr/Sonarr connection details: configured directly, else discovered from
         Overseerr/Jellyseerr (its non-4K default server)."""
